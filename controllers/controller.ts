@@ -6,21 +6,38 @@ import { PRIVATE_KEY, PUBLIC_KEY } from "../keys/keys";
 import RefreshToken from "../models/refreshtoken";
 import BlacklistToken from "../models/blacklisttoken";
 
-// REGISTER
+// REGISTER for user
 export const register = async (req: Request, res: Response) => {
-  const { Name, Pass, Email, Description } = req.body;
+  const { Name, Pass, Email, Description, role } = req.body;
 
   const hashedPassword = await bcrypt.hash(Pass, 10);
 
   await User.create({
-    Name,
-    Pass: hashedPassword,
-    Email,
-    Description
+   Name,
+  Email,
+  Pass: hashedPassword,
+  Description,
+  role: 'user',
+  isActive: true
   });
 
   res.status(201).json({ message: "User registered" });
 };
+
+// REGISTER for admin
+ export const registerAdmin = async (req: Request, res: Response) => {
+  const { Name, Pass, Email, Description } = req.body; 
+  const hashedPassword = await bcrypt.hash(Pass, 10);
+  await User.create({
+    Name,
+    Email,
+    Pass: hashedPassword,
+    Description,
+    role: 'admin',
+    isActive: true
+  });
+  res.status(201).json({ message: "Admin user registered" });
+}; 
 
 // LOGIN
 export const login = async (req: Request, res: Response) => {
@@ -125,3 +142,23 @@ export const logout = async (req: Request, res: Response) => {
 
   res.json({ message: "Logged out successfully" });
 };
+
+export const getallusers = async (req: Request, res: Response) => {
+  try{
+     const users = await User.find({role: 'user'}).select("-Pass");
+  res.json(users);
+  }
+  catch(err){
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+export const getalladmin = async (req: Request, res: Response) =>{
+  try{
+    const admin = await User.find({role: 'admin'}).select("-Pass");
+    res.json(admin);
+  }
+  catch(err){
+    res.status(500).json({message: "Error"});
+  }
+}

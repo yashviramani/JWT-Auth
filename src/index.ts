@@ -114,6 +114,7 @@
 import express from "express";
 import routes from "../routes/route";
 import "../databaseConnection/connect";
+import seeder from "../seeder";
 
 const app = express();
 
